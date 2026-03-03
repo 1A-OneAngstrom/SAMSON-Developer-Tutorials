@@ -16,7 +16,7 @@ SB_CLASS_BEGIN(SEVanDerWaalsVisualModelProperties);
 
 	SB_FACTORY_BEGIN;
 
-		SB_CONSTRUCTOR_0(SEVanDerWaalsVisualModelProperties);
+		SB_CONSTRUCTOR_0();
 
 	SB_FACTORY_END;
 

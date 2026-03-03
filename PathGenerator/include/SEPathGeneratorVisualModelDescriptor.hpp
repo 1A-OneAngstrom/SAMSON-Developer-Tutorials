@@ -16,8 +16,8 @@ SB_CLASS_BEGIN(SEPathGeneratorVisualModel);
 
 	SB_FACTORY_BEGIN;
 
-		SB_CONSTRUCTOR_0(SEPathGeneratorVisualModel);
-		SB_CONSTRUCTOR_1(SEPathGeneratorVisualModel, const SBNodeIndexer&);
+		SB_CONSTRUCTOR_0();
+		SB_CONSTRUCTOR_1(const SBNodeIndexer&);
 
 	SB_FACTORY_END;
 

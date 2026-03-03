@@ -16,7 +16,7 @@ SB_CLASS_BEGIN(SEMonteCarloStateUpdater);
 
 	SB_FACTORY_BEGIN;
 
-		SB_CONSTRUCTOR_2(SEMonteCarloStateUpdater, SBParticleSystem*, SBMInteractionModelParticleSystem*);
+		SB_CONSTRUCTOR_2(SBParticleSystem*, SBMInteractionModelParticleSystem*);
 
 	SB_FACTORY_END;
 

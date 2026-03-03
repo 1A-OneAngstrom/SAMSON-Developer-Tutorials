@@ -20,7 +20,7 @@ SB_CLASS_BEGIN(SEEnergyConverterApp);
 
 	SB_FACTORY_BEGIN;
 
-		SB_CONSTRUCTOR_0(SEEnergyConverterApp);
+		SB_CONSTRUCTOR_0();
 
 	SB_FACTORY_END;
 

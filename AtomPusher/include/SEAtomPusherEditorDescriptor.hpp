@@ -17,7 +17,7 @@ SB_CLASS_BEGIN(SEAtomPusherEditor);
 
 	SB_FACTORY_BEGIN;
 
-		SB_CONSTRUCTOR_0(SEAtomPusherEditor);
+		SB_CONSTRUCTOR_0();
 
 	SB_FACTORY_END;
 

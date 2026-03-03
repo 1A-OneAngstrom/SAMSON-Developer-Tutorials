@@ -17,16 +17,16 @@ SB_CLASS_BEGIN(SEVanDerWaalsVisualModel);
 
 	SB_FACTORY_BEGIN;
 
-		SB_CONSTRUCTOR_0(SEVanDerWaalsVisualModel);
-		SB_CONSTRUCTOR_1(SEVanDerWaalsVisualModel, const SBNodeIndexer&);
+		SB_CONSTRUCTOR_0();
+		SB_CONSTRUCTOR_1(const SBNodeIndexer&);
 
 	SB_FACTORY_END;
 
 	SB_INTERFACE_BEGIN;
 
-		SB_ATTRIBUTE_READ_ONLY(SBDDataGraphNodeMaterial*, SEVanDerWaalsVisualModel, Material, "Material", "Display");
-		SB_ATTRIBUTE_READ_WRITE_RESET_RANGE(float, SEVanDerWaalsVisualModel, RadiusFactor, "Radius factor", "Display");
-		SB_ATTRIBUTE_READ_WRITE_RESET_RANGE_SLIDER(unsigned int, SEVanDerWaalsVisualModel, Transparency, "Transparency", "Display");
+		SB_ATTRIBUTE_READ_ONLY(SBDDataGraphNodeMaterial*, Material, "Material", "Display");
+		SB_ATTRIBUTE_READ_WRITE_RESET_RANGE(float, RadiusFactor, "Radius factor", "Display");
+		SB_ATTRIBUTE_READ_WRITE_RESET_RANGE_SLIDER(unsigned int, Transparency, "Transparency", "Display");
 
 	SB_INTERFACE_END;
 

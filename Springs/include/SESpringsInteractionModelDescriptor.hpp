@@ -16,8 +16,8 @@ SB_CLASS_BEGIN(SESpringsInteractionModel);
 
 	SB_FACTORY_BEGIN;
 
-		SB_CONSTRUCTOR_0(SESpringsInteractionModel);
-		SB_CONSTRUCTOR_1(SESpringsInteractionModel, SBParticleSystem*);
+		SB_CONSTRUCTOR_0();
+		SB_CONSTRUCTOR_1(SBParticleSystem*);
 
 	SB_FACTORY_END;
 
