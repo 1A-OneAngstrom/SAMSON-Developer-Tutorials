@@ -34,14 +34,14 @@ public:
 	/// \name Parsing
 	//@{
 
-	virtual bool												importFromFile(const std::string& fileName, const std::unordered_map<std::string, SBValue>* parameters = nullptr, SBDDocumentFolder* preferredFolder = nullptr) override;			///< Imports data into SAMSON from a file
+	virtual bool												importFromFile(const std::string& fileName, const SBValueMap& parameters = SBValueMap{}, SBDDocumentFolder* preferredFolder = nullptr) override;			///< Imports data into SAMSON from a file
 
 	//@}
 
 private:
 
-	void														initializeParameters(const std::unordered_map<std::string, SBValue>* parameters);		///< Initializes import parameters
-	void														parseParameters(const std::unordered_map<std::string, SBValue>* parameters);			///< Parse the parameters list
+	void														initializeParameters(const SBValueMap& parameters);						///< Initializes import parameters
+	void														parseParameters(const SBValueMap& parameters);							///< Parse the parameters list
 
 	bool														parseEXYZ(const std::string& fileName, SBDDocumentFolder* preferredFolder = nullptr);	///< Parse the format
 
