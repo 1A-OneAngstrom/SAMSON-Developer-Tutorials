@@ -49,11 +49,11 @@ public:
 	/// \name Selection functions
 	//@{
 
-	virtual void												getNodes(SBNodeIndexer& nodeIndexer, SBDDataGraphNode::Type nodeType, bool selectedNodesOnly = false, const SBNodePredicate& visitPredicate = SBDDataGraphNode::All(), bool includeDependencies = false) const;			///< Collects nodes into \p nodeIndexer, based on a \p nodeType, a selection status and a \p visitPredicate, with or without dependencies
-	virtual void												getNodes(SBNodeIndexer& nodeIndexer, const SBNodePredicate& selectionPredicate = SBDDataGraphNode::All(), const SBNodePredicate& visitPredicate = SBDDataGraphNode::All(), bool includeDependencies = false) const;		///< Collects nodes into \p nodeIndexer, based on a \p selectionPredicate and a \p visitPredicate, with or without dependencies
+	virtual void												getNodes(SBNodeIndexer& nodeIndexer, SBDDataGraphNode::Type nodeType, bool selectedNodesOnly = false, const SBNodePredicate& visitPredicate = SBDDataGraphNode::All(), bool includeDependencies = false) const override;			///< Collects nodes into \p nodeIndexer, based on a \p nodeType, a selection status and a \p visitPredicate, with or without dependencies
+	virtual void												getNodes(SBNodeIndexer& nodeIndexer, const SBNodePredicate& selectionPredicate = SBDDataGraphNode::All(), const SBNodePredicate& visitPredicate = SBDDataGraphNode::All(), bool includeDependencies = false) const override;		///< Collects nodes into \p nodeIndexer, based on a \p selectionPredicate and a \p visitPredicate, with or without dependencies
 
-	virtual bool												hasNodes(SBDDataGraphNode::Type nodeType, bool selectedNodesOnly = false, const SBNodePredicate& visitPredicate = SBDDataGraphNode::All(), bool includeDependencies = false) const;										///< Returns whether the node has nodes based on a \p nodeType, a selection status and a \p visitPredicate, with or without dependencies
-	virtual bool												hasNodes(const SBNodePredicate& selectionPredicate = SBDDataGraphNode::All(), const SBNodePredicate& visitPredicate = SBDDataGraphNode::All(), bool includeDependencies = false) const;									///< Returns whether the node has nodes based on a \p selectionPredicate and a \p visitPredicate, with or without dependencies
+	[[nodiscard]] virtual bool									hasNode(SBDDataGraphNode::Type nodeType, bool selectedNodesOnly = false, const SBNodePredicate& visitPredicate = SBDDataGraphNode::All(), bool includeDependencies = false) const override;										///< Returns whether the node has nodes based on a \p nodeType, a selection status and a \p visitPredicate, with or without dependencies
+	[[nodiscard]] virtual bool									hasNode(const SBNodePredicate& selectionPredicate = SBDDataGraphNode::All(), const SBNodePredicate& visitPredicate = SBDDataGraphNode::All(), bool includeDependencies = false) const override;									///< Returns whether the node has nodes based on a \p selectionPredicate and a \p visitPredicate, with or without dependencies
 
 	//@}
 

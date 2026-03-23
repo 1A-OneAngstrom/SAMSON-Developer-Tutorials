@@ -1,0 +1,4 @@
+# ignore everything except barycenter.cpp
+*
+!.gitignore
+!barycenter.cpp

@@ -45,7 +45,7 @@ std::string SEEXYZExporter::getExtension() const {
 
 }
 
-bool SEEXYZExporter::exportToFile(const SBNodeIndexer& nodeIndexer, const std::string& fileName, const std::unordered_map<std::string, SBValue>* parameters) {
+bool SEEXYZExporter::exportToFile(const SBNodeIndexer& nodeIndexer, const std::string& fileName, const SBValueMap& parameters) {
 
 	// SAMSON Extension generator pro tip: modify this function to export the nodes contained in nodeIndexer to a file.
 	// Please refer to tutorials for examples.

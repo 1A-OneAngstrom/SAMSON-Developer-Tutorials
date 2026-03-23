@@ -38,14 +38,14 @@ std::string SEEXYZImporter::getExtension() const {
 }
 
 /// Parse parameters
-void SEEXYZImporter::parseParameters(const std::unordered_map<std::string, SBValue>* parameters) {
+void SEEXYZImporter::parseParameters(const SBValueMap& parameters) {
 
 	// initialize with default values
 	createCovalentBonds = true;
 
-	if (parameters->find("createCovalentBonds") != parameters->end()) {
+	if (parameters.contains("createCovalentBonds")) {
 
-		const SBValue v = parameters->at("createCovalentBonds");
+		const SBValue& v = parameters.at("createCovalentBonds");
 		if (SB_CAN_CAST<bool>(v)) createCovalentBonds = SB_CAST<bool>(v);
 
 	}
@@ -53,12 +53,12 @@ void SEEXYZImporter::parseParameters(const std::unordered_map<std::string, SBVal
 }
 
 /// This function initializes variables for the parser
-void SEEXYZImporter::initializeParameters(const std::unordered_map<std::string, SBValue>* parameters) {
+void SEEXYZImporter::initializeParameters(const SBValueMap& parameters) {
 
 	const int nparams = 1;	// total number of parameters
 
-	// no parameters or only one parameter "default" => take from the form
-	if (!parameters || (parameters->size() == 1 && (parameters->find("default") != parameters->end()))) {
+	// no parameters or only one parameter "default" => take from form
+	if (parameters.size() == 0 || (parameters.size() == 1 && parameters.contains("default"))) {
 
 		// get parameters of the parser from the window
 		static_cast<SEEXYZImporterGUI*>(propertyDialog)->getParameters(createCovalentBonds);
@@ -168,7 +168,7 @@ bool SEEXYZImporter::addToDataGraph(SBStructuralModel* structuralModel, SBDDocum
 
 }
 
-bool SEEXYZImporter::importFromFile(const std::string& fileName, const std::unordered_map<std::string, SBValue>* parameters, SBDDocumentFolder* preferredFolder) {
+bool SEEXYZImporter::importFromFile(const std::string& fileName, const SBValueMap& parameters, SBDDocumentFolder* preferredFolder) {
 
 	// SAMSON Extension generator pro tip: modify this function to parse the contents of a file and add new nodes to SAMSON's data graph.
 	// Please refer to tutorials for examples.

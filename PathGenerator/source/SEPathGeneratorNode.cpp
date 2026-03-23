@@ -100,7 +100,7 @@ void SEPathGeneratorNode::getNodes(SBNodeIndexer& nodeIndexer, const SBNodePredi
 
 }
 
-bool SEPathGeneratorNode::hasNodes(SBNode::Type nodeType, bool selectedNodesOnly, const SBNodePredicate& visitPredicate, bool includeDependencies) const {
+bool SEPathGeneratorNode::hasNode(SBNode::Type nodeType, bool selectedNodesOnly, const SBNodePredicate& visitPredicate, bool includeDependencies) const {
 
 	// SAMSON Extension generator pro tip: modify this function if your node has descendants, in order to recursively call this function on these descendants.
 	// If includeDependencies is true, you must check all nodes that depend on this node without descending from it (for example, a bond would add the atoms it connects).
@@ -111,7 +111,7 @@ bool SEPathGeneratorNode::hasNodes(SBNode::Type nodeType, bool selectedNodesOnly
 
 }
 
-bool SEPathGeneratorNode::hasNodes(const SBNodePredicate& selectionPredicate, const SBNodePredicate& visitPredicate, bool includeDependencies) const {
+bool SEPathGeneratorNode::hasNode(const SBNodePredicate& selectionPredicate, const SBNodePredicate& visitPredicate, bool includeDependencies) const {
 
 	// SAMSON Extension generator pro tip: modify this function if your node has descendants, in order to recursively call this function on these descendants.
 	// If includeDependencies is true, you must check all nodes that depend on this node without descending from it (for example, a bond would add the atoms it connects).

@@ -16,7 +16,7 @@ SB_CLASS_BEGIN(SESpringsInteractionModelProperties);
 
 	SB_FACTORY_BEGIN;
 
-		SB_CONSTRUCTOR_0(SESpringsInteractionModelProperties);
+		SB_CONSTRUCTOR_0();
 
 	SB_FACTORY_END;
 

@@ -16,7 +16,7 @@ SB_CLASS_BEGIN(SEPathGeneratorNode);
 
 	SB_FACTORY_BEGIN;
 
-		SB_CONSTRUCTOR_1(SEPathGeneratorNode, const SBPosition3&);
+		SB_CONSTRUCTOR_1(const SBPosition3&);
 
 	SB_FACTORY_END;
 

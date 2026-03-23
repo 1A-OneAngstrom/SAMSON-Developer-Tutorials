@@ -22,24 +22,24 @@ public:
 	/// \name Actions
 	//@{
 
-	virtual bool												isSelectionDependent() const;																	///< Returns true when the node's context menu actions depend on the current selection
-	virtual void												getContextMenuActions(SBVector<SBAction*>& actionVector);										///< Returns the node's context menu actions
+	virtual bool												isSelectionDependent() const override;															///< Returns true when the node's context menu actions depend on the current selection
+	virtual void												getContextMenuActions(SBVector<SBAction*>& actionVector) override;								///< Returns the node's context menu actions
 
 	//@}
 
 	/// \name Event
 	//@{
 
-	virtual void												mousePressEvent(SBNode* node, QMouseEvent* event, const SBPosition3& pickedPosition);			///< Handles mouse press event
-	virtual void												mouseReleaseEvent(SBNode* node, QMouseEvent* event, const SBPosition3& pickedPosition);			///< Handles mouse release event
-	virtual void												mouseDoubleClickEvent(SBNode* node, QMouseEvent* event, const SBPosition3& pickedPosition);		///< Handles mouse double click event
+	virtual void												mousePressEvent(SBNode* node, QMouseEvent* event, const SBPosition3& pickedPosition) override;			///< Handles mouse press event
+	virtual void												mouseReleaseEvent(SBNode* node, QMouseEvent* event, const SBPosition3& pickedPosition) override;		///< Handles mouse release event
+	virtual void												mouseDoubleClickEvent(SBNode* node, QMouseEvent* event, const SBPosition3& pickedPosition) override;	///< Handles mouse double click event
 
-	virtual void												mouseMoveEvent(SBNode* node, QMouseEvent* event, const SBPosition3& position);					///< Handles mouse move event
+	virtual void												mouseMoveEvent(SBNode* node, QMouseEvent* event, const SBPosition3& position) override;					///< Handles mouse move event
 
-	virtual void												wheelEvent(SBNode* node, QWheelEvent* event, const SBPosition3& position);						///< Handles wheel event
+	virtual void												wheelEvent(SBNode* node, QWheelEvent* event, const SBPosition3& position) override;						///< Handles wheel event
 
-	virtual void												keyPressEvent(SBNode* node, QKeyEvent* event, const SBPosition3& position);						///< Handles key press event
-	virtual void												keyReleaseEvent(SBNode* node, QKeyEvent* event, const SBPosition3& position);					///< Handles key release event
+	virtual void												keyPressEvent(SBNode* node, QKeyEvent* event, const SBPosition3& position) override;					///< Handles key press event
+	virtual void												keyReleaseEvent(SBNode* node, QKeyEvent* event, const SBPosition3& position) override;					///< Handles key release event
 
 	//@}
 

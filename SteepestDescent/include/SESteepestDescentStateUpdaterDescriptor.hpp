@@ -16,7 +16,7 @@ SB_CLASS_BEGIN(SESteepestDescentStateUpdater);
 
 	SB_FACTORY_BEGIN;
 
-		SB_CONSTRUCTOR_2(SESteepestDescentStateUpdater, SBParticleSystem*, SBMInteractionModelParticleSystem*);
+		SB_CONSTRUCTOR_2(SBParticleSystem*, SBMInteractionModelParticleSystem*);
 
 	SB_FACTORY_END;
 
