@@ -1,5 +1,6 @@
 #include "SEAtomPusherEditor.hpp"
 #include "SAMSON.hpp"
+#include "SBDDocumentOperationGuard.hpp"
 
 
 SEAtomPusherEditor::SEAtomPusherEditor() {
@@ -200,43 +201,30 @@ void SEAtomPusherEditor::mouseReleaseEvent(QMouseEvent* event) {
 }
 
 void SEAtomPusherEditor::pushAtoms() {
+    if (!sphereIsActive) return;
+    SBPointer<SBDocument> document = SAMSON::getActiveDocument();
+    if (!document.isValid()) return;
 
-	// check if the sphere is in active state
-	if (!sphereIsActive) return;
+    SBNodeIndexer atoms;
+    document->getNodes(atoms, SBNode::Atom);
+    SBDDocumentOperationGuard operation(document(), "Pushed atoms");
+    if (!operation.isActive()) return;
 
-	// get an indexer of all atoms in the active document
-	SBNodeIndexer nodeIndexer;
-	SAMSON::getActiveDocument()->getNodes(nodeIndexer, SBNode::Atom);
+    const SBQuantity::length minDistance = sphereRadius + SAMSON::getAtomRadius();
+    SB_FOR(SBNode* node, atoms) {
+        SBAtom* atom = static_cast<SBAtom*>(node);
+        SBPosition3 offset = atom->getPosition() - spherePosition;
+        const SBQuantity::length distance = offset.norm();
+        if (distance >= minDistance) continue;
 
-	// start the undoable operation
-	SAMSON::beginHolding("Pushed atoms");
-
-	SB_FOR(SBNode * node, nodeIndexer){
-
-		SBPointer<SBAtom> atom = static_cast<SBAtom*>(node);
-		if (!atom.isValid()) continue;
-
-		// get the atom's position
-		const SBPosition3& atomPosition = atom->getPosition();
-		// compute the vector from the sphere's centers to the atom's center
-		SBPosition3 vectorFromSphereCenter = atomPosition - spherePosition;
-		// set the min distance between centers of the sphere and the atom by summing their radii
-		SBQuantity::length minDistance = sphereRadius + SAMSON::getAtomRadius();
-
-		// check if the sphere touches the atom
-		if (vectorFromSphereCenter.norm() < minDistance){
-
-			// push the atom in the direction from the sphere
-			vectorFromSphereCenter = vectorFromSphereCenter * (minDistance / vectorFromSphereCenter.norm());
-			atom->setPosition(spherePosition + vectorFromSphereCenter);
-
-		}
-
-	}
-
-	// end the undoable operation
-	SAMSON::endHolding();
-
+        if (distance == SBQuantity::length(0)) {
+            // Coincident centers have no radial direction. Push along positive x.
+            offset.v[0] = minDistance;
+        } else {
+            offset = offset * (minDistance / distance);
+        }
+        atom->setPosition(spherePosition + offset);
+    }
 }
 
 void SEAtomPusherEditor::mouseMoveEvent(QMouseEvent* event) {
