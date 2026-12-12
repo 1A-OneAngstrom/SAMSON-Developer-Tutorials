@@ -80,6 +80,56 @@ void SEEXYZImporter::initializeParameters(const SBValueMap& parameters) {
 
 }
 
+static bool readAtom(std::istream& input, int serial, SBStructuralModel* model,
+    SBNodeConstructionGuard& construction) {
+    std::string line, extra;
+    if (!std::getline(input, line)) return false;
+    std::istringstream row(line);
+    row.imbue(std::locale::classic());
+    std::string symbol;
+    double x, y, z;
+    if (!(row >> symbol >> x >> y >> z) || (row >> extra)) return false;
+    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) return false;
+    const SBElement::Type element = SAMSON::getElementTypeBySymbol(symbol);
+    if (element == SBElement::Unknown) return false;
+
+    SBPointer<SBAtom> atom = new SBAtom(element, SBQuantity::angstrom(x),
+        SBQuantity::angstrom(y), SBQuantity::angstrom(z));
+    construction.adoptNode(atom());
+    atom->setSerialNumber(serial);
+    return model->getStructuralRoot()->addChild(atom());
+}
+
+static bool attachModel(SBDDocumentFolder* folder, SBStructuralModel* model,
+    SBNodeConstructionGuard& construction) {
+    if (folder->isCreated()) model->create();
+    if (folder->addChild(model)) {
+        if (!model->isCreated()) construction.release();
+        return true;
+    }
+    if (model->isCreated()) model->erase();
+    return false;
+}
+
+static bool publishModel(SBDDocumentFolder* folder, SBStructuralModel* model,
+    SBNodeConstructionGuard& construction) {
+    SBPointer<SBDocument> document = folder->getDocument();
+    if (!document.isValid()) {
+        SBUndoHoldingSuppressionGuard detachedFolder(nullptr);
+        return attachModel(folder, model, construction);
+    }
+    SBDDocumentOperationGuard operation(document(), "Import EXYZ model");
+    if (!operation.isActive()) return false;
+    if (operation.isRecordingHistory() && !SAMSON::hold(model)) return false;
+    if (!attachModel(folder, model, construction)) {
+        (void)operation.cancel();
+        return false;
+    }
+    if (!operation.isRecordingHistory()) document->setModified();
+    return operation.finish();
+
+}
+
 bool SEEXYZImporter::parseEXYZ(const std::string& fileName, SBDDocumentFolder* preferredFolder) {
 
     SBPointer<SBDDocumentFolder> destination = preferredFolder ? preferredFolder : SAMSON::getActiveDocument();
@@ -103,21 +153,7 @@ bool SEEXYZImporter::parseEXYZ(const std::string& fileName, SBDDocumentFolder* p
         construction.adoptNode(model());
         model->setName(modelName);
         for (int i = 0; i < count; ++i) {
-            if (!std::getline(input, line)) return false;
-            std::istringstream row(line);
-            row.imbue(std::locale::classic());
-            std::string symbol;
-            double x, y, z;
-            if (!(row >> symbol >> x >> y >> z) || (row >> extra)) return false;
-            if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) return false;
-            const SBElement::Type element = SAMSON::getElementTypeBySymbol(symbol);
-            if (element == SBElement::Unknown) return false;
-
-            SBPointer<SBAtom> atom = new SBAtom(element, SBQuantity::angstrom(x),
-                SBQuantity::angstrom(y), SBQuantity::angstrom(z));
-            construction.adoptNode(atom());
-            atom->setSerialNumber(i);
-            if (!model->getStructuralRoot()->addChild(atom())) return false;
+            if (!readAtom(input, i, model(), construction)) return false;
         }
         // Only whitespace may follow the declared rows.
         input >> std::ws;
@@ -125,31 +161,7 @@ bool SEEXYZImporter::parseEXYZ(const std::string& fileName, SBDDocumentFolder* p
         if (createCovalentBonds) model->createCovalentBonds();
     }
 
-    auto attach = [&]() {
-        if (destination->isCreated()) model->create();
-        if (destination->addChild(model())) {
-            if (!model->isCreated()) construction.release();
-            return true;
-        }
-        if (model->isCreated()) model->erase();
-        return false;
-    };
-
-    SBPointer<SBDocument> document = destination->getDocument();
-    if (!document.isValid()) {
-        SBUndoHoldingSuppressionGuard detachedFolder(nullptr);
-        return attach();
-    }
-    SBDDocumentOperationGuard operation(document(), "Import EXYZ model");
-    if (!operation.isActive()) return false;
-    if (operation.isRecordingHistory() && !SAMSON::hold(model())) return false;
-    if (!attach()) {
-        (void)operation.cancel();
-        return false;
-    }
-    if (!operation.isRecordingHistory()) document->setModified();
-    return operation.finish();
-
+    return publishModel(destination(), model(), construction);
 }
 
 bool SEEXYZImporter::importFromFile(const std::string& fileName, const SBValueMap& parameters, SBDDocumentFolder* preferredFolder) {

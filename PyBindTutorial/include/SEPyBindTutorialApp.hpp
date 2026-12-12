@@ -33,7 +33,7 @@ public:
 	/// \name Custom functions
 	//@{
 
-	void															addCustomStructuralModel();
+	static void															addCustomStructuralModel();
 
 	//@}
 

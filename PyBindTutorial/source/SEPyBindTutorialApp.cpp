@@ -1,4 +1,7 @@
 #include "SEPyBindTutorialApp.hpp"
+#include "SBDDocumentOperationGuard.hpp"
+#include "SBNodeConstructionGuard.hpp"
+#include "SBUndoHoldingSuppressionGuard.hpp"
 #include "SEPyBindTutorialAppGUI.hpp"
 #include "SAMSON.hpp"
 
@@ -18,22 +21,27 @@ SEPyBindTutorialApp::~SEPyBindTutorialApp() {
 
 SEPyBindTutorialAppGUI* SEPyBindTutorialApp::getGUI() const { return static_cast<SEPyBindTutorialAppGUI*>(SBDApp::getGUI()); }
 
-// Adds a custom structural group into the data graph
 void SEPyBindTutorialApp::addCustomStructuralModel() {
+    SBPointer<SBDocument> document = SAMSON::getActiveDocument();
+    if (!document.isValid()) return;
 
-	SAMSON::beginHolding("Add a custom structural model");
+    SBPointer<CustomStructuralModel> model;
+    SBNodeConstructionGuard construction;
+    {
+        SBUndoHoldingSuppressionGuard prepare;
+        model = new CustomStructuralModel();
+        construction.adoptNode(model());
+        model->setName("Custom structural model");
+        SBPointer<CustomStructuralGroup> group = new CustomStructuralGroup("Custom group");
+        construction.adoptNode(group());
+        if (!model->addChild(group())) return;
+    }
 
-	CustomStructuralModel* customStructuralModel = new CustomStructuralModel();
-	customStructuralModel->setName("Custom structural model");
-	SAMSON::hold(customStructuralModel);
-	customStructuralModel->create();
-	SAMSON::getActiveDocument()->addChild(customStructuralModel);
-
-	CustomStructuralGroup* customGroup = new CustomStructuralGroup("Custom group");
-	SAMSON::hold(customGroup);
-	customGroup->create();
-	customStructuralModel->addChild(customGroup);
-
-	SAMSON::endHolding();
-
+    SBDDocumentOperationGuard operation(document(), "Add a custom structural model");
+    if (!operation.isActive() || !operation.isRecordingHistory() || !SAMSON::hold(model())) return;
+    model->create();
+    if (!document->addChild(model())) {
+        model->erase();
+        (void)operation.cancel();
+    }
 }

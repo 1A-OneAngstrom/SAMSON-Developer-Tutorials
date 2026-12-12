@@ -80,6 +80,6 @@ QString SEPyBindTutorialAppGUI::getCitation() const {
 // Adds a custom structural group into the data graph
 void SEPyBindTutorialAppGUI::onAddCustomStructuralModelPressed() {
 
-	getApp()->addCustomStructuralModel();		// call a function from the App (all non-GUI functionality should be placed in an App)
+	SEPyBindTutorialApp::addCustomStructuralModel();
 
 }
