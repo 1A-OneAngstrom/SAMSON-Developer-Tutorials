@@ -1,5 +1,7 @@
 # Path Generator
 
-This SAMSON Extension demonstrates how to create an [editor](https://documentation.samson-connect.net/developers/latest/editors/) that allows users to create node paths in the viewport.
+Create and edit a path with a viewport editor. Start with [SEPathGeneratorEditor](source/SEPathGeneratorEditor.cpp).
 
-Please, refer to the [Path generator](https://documentation.samson-connect.net/developers/latest/tutorials/path-generator/) tutorial.
+The editor creates path nodes. [The visual model](source/SEPathGeneratorVisualModel.cpp) draws them in the viewport.
+
+[Step-by-step tutorial](https://documentation.samson-connect.net/developers/latest/tutorials/path-generator/)

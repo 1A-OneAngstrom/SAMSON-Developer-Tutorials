@@ -1,5 +1,7 @@
 # Energy converter
 
-This SAMSON Extension demonstrates how to work with SAMSON units through implementing an [app](https://documentation.samson-connect.net/developers/latest/apps/) that performs energy conversion.
+Convert between energy units in an app. Start with [SEEnergyConverterApp](source/SEEnergyConverterApp.cpp).
 
-Please, refer to the [Handling units](https://documentation.samson-connect.net/developers/latest/tutorials/units-converter/) tutorial.
+Enter a value and change its energy unit. The app uses SAMSON quantities to convert the numerical value.
+
+[Step-by-step tutorial](https://documentation.samson-connect.net/developers/latest/tutorials/units-converter/)

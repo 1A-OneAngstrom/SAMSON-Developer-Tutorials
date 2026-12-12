@@ -1,145 +1,89 @@
-SET ( PROJECT_FOLDER_NAME PyBindTutorial )
-SET ( PROJECT_PATH ${ELEMENT_NAME} )
-SET ( OUTPUT_NAME "SE${PROJECT_FOLDER_NAME}" )
-ADD_DEFINITIONS( -DELEMENT_NAME=\"${OUTPUT_NAME}\" )
+set(PROJECT_FOLDER_NAME PyBindTutorial)
+set(OUTPUT_UUID F2078F9E-F2CB-BA72-EE86-1E01A10B63D4)
 
-SET( OUTPUT_UUID F2078F9E-F2CB-BA72-EE86-1E01A10B63D4 )
-SET( OUTPUT_UUID-VAR \"${OUTPUT_UUID}\" )
-ADD_DEFINITIONS( -DSB_ELEMENT_UUID=${OUTPUT_UUID-VAR} )
+set(PROJECT_PATH ${ELEMENT_NAME})
+set(OUTPUT_NAME "SE${PROJECT_FOLDER_NAME}")
 
-MESSAGE ( "-- ++ CREATING PROJECT OR MAKEFILE ---> ${OUTPUT_UUID} : ${OUTPUT_NAME}" )
+message (STATUS "CREATING PROJECT OR MAKEFILE ${OUTPUT_UUID} : ${OUTPUT_NAME}")
 
-FILE ( GLOB_RECURSE ${OUTPUT_UUID}_headers include/*.hpp )
-FILE ( GLOB_RECURSE ${OUTPUT_UUID}_sources source/*.cpp )
-FILE ( GLOB_RECURSE ${OUTPUT_UUID}_resources resource/*.qrc )
-FILE ( GLOB_RECURSE ${OUTPUT_UUID}_form form/*.ui )
-	
-FILE( GLOB_RECURSE ${OUTPUT_UUID}_ts resource/translations/*.ts )
+file(GLOB_RECURSE ${OUTPUT_UUID}_headers CONFIGURE_DEPENDS include/*.hpp)
+file(GLOB_RECURSE ${OUTPUT_UUID}_sources CONFIGURE_DEPENDS source/*.cpp)
+file(GLOB_RECURSE ${OUTPUT_UUID}_resources CONFIGURE_DEPENDS resource/*.qrc)
+file(GLOB_RECURSE ${OUTPUT_UUID}_form CONFIGURE_DEPENDS form/*.ui)
+file(GLOB_RECURSE ${OUTPUT_UUID}_ts CONFIGURE_DEPENDS resource/translations/*.ts)
 
-INCLUDE_DIRECTORIES ( include )
-INCLUDE_DIRECTORIES ( ${CMAKE_CURRENT_BINARY_DIR} )
+add_library(${OUTPUT_NAME} SHARED)
 
-IF(QT_WRAP_CPP)
+target_sources(${OUTPUT_NAME}
+  PRIVATE
+    ${${OUTPUT_UUID}_headers}
+    ${${OUTPUT_UUID}_sources}
+    ${${OUTPUT_UUID}_resources}
+    ${${OUTPUT_UUID}_form}
+)
 
-	QT5_WRAP_CPP( ${OUTPUT_UUID}_MOC_GENERATED ${${OUTPUT_UUID}_headersToMOC} )
+target_compile_definitions(${OUTPUT_NAME}
+  PRIVATE
+    ELEMENT_NAME="${OUTPUT_NAME}"
+    SB_ELEMENT_UUID="${OUTPUT_UUID}"
+)
 
-ENDIF(QT_WRAP_CPP)
+target_include_directories(${OUTPUT_NAME}
+  PUBLIC
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+  PRIVATE
+    "${CMAKE_CURRENT_BINARY_DIR}"
+)
 
-QT5_WRAP_UI( ${OUTPUT_UUID}_UI_GENERATED ${${OUTPUT_UUID}_form} )
+include(PythonVersion)
+find_package(Python3 ${PYTHON_MAJOR_VERSION_NUMBER}.${PYTHON_MINOR_VERSION_NUMBER}
+    EXACT REQUIRED COMPONENTS Interpreter Development)
+target_compile_definitions(${OUTPUT_NAME} PRIVATE
+    "$<$<CONFIG:Release>:CREATE_PYTHON_BINDINGS>")
+target_include_directories(${OUTPUT_NAME} PRIVATE
+    external/pybind11/include external/SAMSON-SDK-wrappers)
+target_link_libraries(${OUTPUT_NAME} PRIVATE "$<$<CONFIG:Release>:Python3::Python>")
 
-QT5_ADD_RESOURCES( ${OUTPUT_UUID}_RCC_GENERATED ${${OUTPUT_UUID}_resources} )
+# Qt6 use auto tools
+set_target_properties(${OUTPUT_NAME} PROPERTIES
+  AUTOMOC ON
+  AUTOUIC ON
+  AUTORCC ON
+  AUTOUIC_SEARCH_PATHS
+    "${CMAKE_CURRENT_SOURCE_DIR}/form"
+)
 
-QT5_ADD_TRANSLATION( ${OUTPUT_UUID}_QM  ${${OUTPUT_UUID}_ts} )
+# Qt6 translations
+if(${OUTPUT_UUID}_ts)
+  qt6_add_translations(${OUTPUT_NAME}
+    TS_FILES ${${OUTPUT_UUID}_ts}
+    QM_FILES_OUTPUT_VARIABLE ${OUTPUT_UUID}_QM
+ )
+endif()
 
-SOURCE_GROUP ( include FILES ${${OUTPUT_UUID}_headers} )
-SOURCE_GROUP ( source FILES ${${OUTPUT_UUID}_sources} )
-SOURCE_GROUP ( resource FILES ${${OUTPUT_UUID}_resources} )
-SOURCE_GROUP ( form FILES ${${OUTPUT_UUID}_form} )
-SOURCE_GROUP ( translationFiles FILES ${${PROJECT_FOLDER_NAME}_QM} ${${OUTPUT_UUID}_ts} )
-SOURCE_GROUP ( GeneratedFiles FILES ${${OUTPUT_UUID}_MOC_GENERATED} ${${OUTPUT_UUID}_UI_GENERATED} ${${OUTPUT_UUID}_RCC_GENERATED} )
+source_group(include FILES ${${OUTPUT_UUID}_headers})
+source_group(source FILES ${${OUTPUT_UUID}_sources})
+source_group(resource FILES ${${OUTPUT_UUID}_resources})
+source_group(form FILES ${${OUTPUT_UUID}_form})
+source_group(translationFiles FILES ${${OUTPUT_UUID}_ts} ${${OUTPUT_UUID}_QM})
 
-####################################################
-#   Python bindings thanks to pybind11
-####################################################
-IF( DEBUG )
+target_link_libraries (${OUTPUT_NAME}
+  PRIVATE
+    ${QT_LIBRARIES}
+    ${OPENGL_LIBRARY}
+    ${SAMSON_SDK_LIBRARIES}
+)
 
-	# Disable the creation of Python bindings in the Debug mode
-	# since Python is not supported in the Debug mode
-	SET (Python_LIBRARIES "")
-	
-ELSE( DEBUG )
+set_target_properties(${OUTPUT_NAME} PROPERTIES OUTPUT_NAME ${OUTPUT_UUID})
 
-    INCLUDE ( PythonVersion )
+if(UNIX)
+  set_target_properties (${OUTPUT_NAME} PROPERTIES PREFIX "")
+endif(UNIX)
 
-    MESSAGE("================================  PYTHON VERSION  ====================================")
-    MESSAGE("PYTHON_MAJOR_VERSION_NUMBER  = " ${PYTHON_MAJOR_VERSION_NUMBER})
-    MESSAGE("PYTHON_MINOR_VERSION_NUMBER  = " ${PYTHON_MINOR_VERSION_NUMBER})
-    MESSAGE("PYTHON_PATCH_VERSION_NUMBER  = " ${PYTHON_PATCH_VERSION_NUMBER})
-	MESSAGE("======================================================================================")
+set_property(TARGET ${OUTPUT_NAME} PROPERTY FOLDER "Elements")
 
-    SET( PYTHON_VERSION ${PYTHON_MAJOR_VERSION_NUMBER}.${PYTHON_MINOR_VERSION_NUMBER} )
+SAMSON_INSTALL_ELEMENT_DIRECTORY(data/ ${OUTPUT_UUID}/Data)
+SAMSON_INSTALL_ELEMENT_DIRECTORY(resource/ ${OUTPUT_UUID}/Resource)
+SAMSON_INSTALL_ELEMENT_DIRECTORY(doc/ ${OUTPUT_UUID}/Documentation)
 
-    MESSAGE("                           Searching for Python " ${PYTHON_VERSION})
-	MESSAGE("--------------------------------------------------------------------------------------")
-
-    IF( UNIX )
-
-        FIND_PACKAGE(Python3 ${PYTHON_VERSION} EXACT COMPONENTS Interpreter Development REQUIRED)
-
-		SET( Python_FOUND 				${Python3_FOUND} )
-		SET( Python_Interpreter_FOUND 	${Python3_Interpreter_FOUND} )
-		SET( Python_VERSION 			${Python3_VERSION} )
-		SET( Python_EXECUTABLE 			${Python3_EXECUTABLE} )
-		SET( Python_LIBRARIES 			${Python3_LIBRARIES} )
-		SET( Python_INCLUDE_DIRS 		${Python3_INCLUDE_DIRS} )
-		SET( Python_LIBRARY_DIRS 		${Python3_LIBRARY_DIRS} )
-		SET( Python_INTERPRETER_ID 		${Python3_INTERPRETER_ID} )
-		SET( Python_VERSION 			${Python3_VERSION} )
-		SET( Python_VERSION_MAJOR 		${Python3_VERSION_MAJOR} )
-		SET( Python_VERSION_MINOR 		${Python3_VERSION_MINOR} )
-		SET( Python_VERSION_PATCH 		${Python3_VERSION_PATCH} )
-	
-    ELSE( UNIX )
-
-        FIND_PACKAGE(Python ${PYTHON_VERSION} EXACT COMPONENTS Interpreter Development REQUIRED)
-
-    ENDIF( UNIX )
-
-	MESSAGE("Python_FOUND:             " ${Python_FOUND} )
-	MESSAGE("Python Interpreter found: " ${Python_Interpreter_FOUND})
-	MESSAGE("Python version:           " ${Python_VERSION})
-	MESSAGE("Python executable:        " ${Python_EXECUTABLE})
-	MESSAGE("Python libraries:         " ${Python_LIBRARIES} )
-	MESSAGE("Python include dirs:      " ${Python_INCLUDE_DIRS} )
-	MESSAGE("Python libraries dirs:    " ${Python_LIBRARY_DIRS} )
-	MESSAGE("Python_INTERPRETER_ID:    " ${Python_INTERPRETER_ID} )
-	MESSAGE("Python_VERSION:           " ${Python_VERSION} )
-	MESSAGE("Python_VERSION_MAJOR:     " ${Python_VERSION_MAJOR} )
-	MESSAGE("Python_VERSION_MINOR:     " ${Python_VERSION_MINOR} )
-	MESSAGE("Python_VERSION_PATCH:     " ${Python_VERSION_PATCH} )
-	MESSAGE("======================================================================================")
-	MESSAGE("")
-
-	IF ( ${Python_Interpreter_FOUND} )
-
-	    # This define is used in the code to determine 
-		# whether Python bindings should be created or not
-	    add_definitions(-DCREATE_PYTHON_BINDINGS)
-        
-	    # Set path to pybind11 headers
-        SET(Pybind11_INCLUDE_DIRS "./external/pybind11/include/")
-	    # include paths to python and pybind11 headers
-        INCLUDE_DIRECTORIES(${Python_INCLUDE_DIRS} ${Pybind11_INCLUDE_DIRS})
-
-	    # Set path to headers for SAMSON SDK SBQuantity and SBType* wrappers
-	    SET(SAMSONSDKWRAPPERS_INCLUDE_DIRS "./external/SAMSON-SDK-wrappers/")
-	    INCLUDE_DIRECTORIES(${SAMSONSDKWRAPPERS_INCLUDE_DIRS})
-
-	ENDIF ( ${Python_Interpreter_FOUND} )
-   
-ENDIF( DEBUG )
-
-####################################################
-
-ADD_LIBRARY ( ${OUTPUT_NAME} SHARED ${${OUTPUT_UUID}_headers} ${${OUTPUT_UUID}_sources} ${${OUTPUT_UUID}_MOC_GENERATED} ${${OUTPUT_UUID}_UI_GENERATED} ${${OUTPUT_UUID}_RCC_GENERATED} ${${OUTPUT_UUID}_QM} )
-
-TARGET_LINK_LIBRARIES (	${OUTPUT_NAME}
-	                    ${QT_LIBRARIES}
-						${Python_LIBRARIES}
-						${OPENGL_LIBRARY}
-						${SAMSON_SDK_LIBRARIES}
-						)
-						
-SET_TARGET_PROPERTIES(${OUTPUT_NAME} PROPERTIES OUTPUT_NAME ${OUTPUT_UUID})		
-						
-IF( UNIX ) 
-	SET_TARGET_PROPERTIES ( ${OUTPUT_NAME} PROPERTIES PREFIX "" )
-ENDIF( UNIX ) 
-
-SET_PROPERTY ( TARGET ${OUTPUT_NAME} PROPERTY FOLDER "Elements" )
-
-SAMSON_INSTALL_ELEMENT_DIRECTORY( data/ ${OUTPUT_UUID}/Data )
-SAMSON_INSTALL_ELEMENT_DIRECTORY( resource/ ${OUTPUT_UUID}/Resource )
-SAMSON_INSTALL_ELEMENT_DIRECTORY( doc/ ${OUTPUT_UUID}/Documentation )
-
-SAMSON_INSTALL_ELEMENT ( ${OUTPUT_NAME} ${OUTPUT_UUID} )
+SAMSON_INSTALL_ELEMENT (${OUTPUT_NAME} ${OUTPUT_UUID})

@@ -1,16 +1,16 @@
 # EXYZ Importer
 
-Please, refer to the [Importer tutorial](https://documentation.samson-connect.net/developers/latest/tutorials/importing/).
+Parse a single XYZ frame and attach it to the requested folder. Start with [SEEXYZImporter](source/SEEXYZImporter.cpp).
 
-This SAMSON Extension demonstrates how to implement an [importer](https://documentation.samson-connect.net/developers/latest/importers/) on an example of a simple XYZ-importer for files of the following format:
+Import [the example structure](1yrf.exyz), then try an incomplete atom row. The importer should reject the incomplete file before adding a model.
 
-1. The 1st line: the number of atoms in the file.
-2. The 2nd line: arbitraty header line.
-3. Next lines contain information on atoms in the format (coordinates are in angstroms):
-element_symbol x-coordinate y-coordinate z-coordinate
+[Step-by-step tutorial](https://documentation.samson-connect.net/developers/latest/tutorials/importing/)
 
-Example of a file in this format:
-```
+## Example file
+
+Use the `.exyz` suffix to choose the tutorial extension. The first two lines give the atom count and a comment. Each remaining row gives an element symbol and three coordinates in angstroms.
+
+```text
 10
 Model name
 C -6.644 9.967 5.557
@@ -24,7 +24,3 @@ O -5.008 10.375 8.245
 H -8.382 9.481 7.521
 H -7.182 10.599 8.021
 ```
-
-To test this importer, you can export any system from SAMSON (*File > Save as...*) in XYZ format and change the extension from `.xyz` to `.exyz`.
-
-**Note:** SAMSON already has an XYZ Importer which is installed by default.

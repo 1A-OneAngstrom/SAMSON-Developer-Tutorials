@@ -1,5 +1,7 @@
 # State updater: Metropolis Monte Carlo
 
-This SAMSON Extension demonstrates how to create a simple exploration method based on a Metropolis Monte Carlo approach.
+Propose particle displacements and accept or reject a trial. Start with [SEMonteCarloStateUpdater](source/SEMonteCarloStateUpdater.cpp).
 
-Please, refer to the [Programming new state updaters: Monte Carlo](https://documentation.samson-connect.net/developers/latest/tutorials/monte-carlo/) tutorial.
+Each trial moves distinct particles. If the trial is rejected, the updater restores their positions and recalculates the interactions.
+
+[Step-by-step tutorial](https://documentation.samson-connect.net/developers/latest/tutorials/monte-carlo/)

@@ -1,47 +1,29 @@
 # SAMSON Developer Tutorials
 
-Sample source code and tutorials for developing SAMSON Extensions - modules for the [SAMSON](https://www.samson-connect.net), open platform for molecular modeling.
+These C++ projects accompany the [SAMSON SDK Developer Guide](https://documentation.samson-connect.net/developers/latest/). The `develop` branch targets SDK 12. For a first project, start with Atom Shaker. It adds a button, changes selected atoms and groups the edit for Undo.
 
-See [SAMSON Developer Guide - Tutorials](https://documentation.samson-connect.net/developers/latest/tutorials/) for more information and the description of these samples.
+## Build a sample
 
-## SAMSON Extension samples
+1. Install the SDK and matching Qt kit. Launch SAMSON Debug once to check the installation.
+2. Open the root `CMakeLists.txt` in your IDE. Set `SAMSON_SDK_PATH` to the SDK root and `QT6_DIR` to the matching Qt kit directory.
+3. Build the install target for your configuration. Start the matching SAMSON executable and follow the walkthrough for the sample you chose.
 
-### General
+See the [platform-specific build instructions](https://documentation.samson-connect.net/developers/latest/building/) for the IDE and command-line steps. To include PyBindTutorial, set `BUILD_PYBIND_TUTORIAL=ON` and `Python3_ROOT_DIR` to a matching Python development installation. Use Release to run its bindings.
 
-- [EnergyConverter](EnergyConverter) - how to work with SAMSON units through implementing an [app](https://documentation.samson-connect.net/developers/latest/apps/) that performs energy conversion.
+## Sample projects
 
-### Apps
-
-- [AtomShaker](AtomShaker) - how to create a simple [app](https://documentation.samson-connect.net/developers/latest/apps/) with GUI that shakes atoms.
-- [Barycenter](Barycenter) - how to integrate external programs in SAMSON extensions.
-
-### Signals, events, and slots
-
-- [CenterOfMass](CenterOfMass) - how to process signals and events on an example of an interactive computation of the center of mass in an [app](https://documentation.samson-connect.net/developers/latest/apps/).
-
-### Importers
-
-- [EXYZImporter](EXYZImporter) - how to create a simple [importer](https://documentation.samson-connect.net/developers/latest/importers/) for an XYZ format.
-
-### Exporters
-
-- [EXYZExporter](EXYZExporter) - how to create a simple [exporter](https://documentation.samson-connect.net/developers/latest/exporters/) for an XYZ format.
-
-### Visual models
-
-- [VanDerWaals](VanDerWaals) - how to implement a simple van der Waals [visual model](https://documentation.samson-connect.net/developers/latest/modeling-and-simulation/#visual-models).
-
-### Editors
-
-- [AtomPusher](AtomPusher) - how to create a simple [editor](https://documentation.samson-connect.net/developers/latest/editors/) that pushes atoms.
-- [PathGenerator](PathGenerator) - how to create an [editor](https://documentation.samson-connect.net/developers/latest/editors/) that allows users to create node paths in the viewport.
-
-### Interaction models and State updaters
-
-- [Springs](Springs) - how to create a simple Bond Springs [interaction model](https://documentation.samson-connect.net/developers/latest/modeling-and-simulation/#interaction-models).
-- [SteepestDescent](SteepestDescent) - how to create a [state updater](https://documentation.samson-connect.net/developers/latest/modeling-and-simulation/#state-updaters).
-- [MonteCarlo](MonteCarlo) - how to implement a simple exploration method based on a Metropolis Monte Carlo approach.
-
-### Python bindings
-
-- [PyBindTutorial](PyBindTutorial) - how to create python bindings for a SAMSON Extension. **Note:** Python path needs to be specified when building this extension. Due to this prerequisite, it is disabled by default. To enable it, uncomment the `ADD_SUBDIRECTORY( PyBindTutorial )` line in the root `CMakeLists.txt` file. See [PyBindTutorial/README.md](PyBindTutorial/README.md).
+| Project | What you will implement | Walkthrough |
+| --- | --- | --- |
+| [AtomShaker](AtomShaker/) | Move selected atoms with a button and undo the edit. | [Guide](https://documentation.samson-connect.net/developers/latest/tutorials/atom-shaker/) |
+| [EnergyConverter](EnergyConverter/) | Convert between energy units in an app. | [Guide](https://documentation.samson-connect.net/developers/latest/tutorials/units-converter/) |
+| [CenterOfMass](CenterOfMass/) | Update a center of mass when atoms change. | [Guide](https://documentation.samson-connect.net/developers/latest/tutorials/center-of-mass/) |
+| [Barycenter](Barycenter/) | Run an installed helper to compute a selection’s geometric center. | [Guide](https://documentation.samson-connect.net/developers/latest/tutorials/integrating-external-programs/) |
+| [AtomPusher](AtomPusher/) | Respond to viewport events and push nearby atoms. | [Guide](https://documentation.samson-connect.net/developers/latest/tutorials/atom-pusher/) |
+| [PathGenerator](PathGenerator/) | Create and edit a path with a viewport editor. | [Guide](https://documentation.samson-connect.net/developers/latest/tutorials/path-generator/) |
+| [EXYZImporter](EXYZImporter/) | Parse a single XYZ frame and attach it to the requested folder. | [Guide](https://documentation.samson-connect.net/developers/latest/tutorials/importing/) |
+| [EXYZExporter](EXYZExporter/) | Write atoms from the caller’s node set to an XYZ file. | [Guide](https://documentation.samson-connect.net/developers/latest/tutorials/exporting/) |
+| [VanDerWaals](VanDerWaals/) | Render atoms as spheres in a custom visual model. | [Guide](https://documentation.samson-connect.net/developers/latest/tutorials/vdw-visual-model/) |
+| [Springs](Springs/) | Compute energy and forces with bond springs. | [Guide](https://documentation.samson-connect.net/developers/latest/tutorials/spring-interaction-model/) |
+| [SteepestDescent](SteepestDescent/) | Update particle positions using interaction-model forces. | [Guide](https://documentation.samson-connect.net/developers/latest/tutorials/steepest-descent/) |
+| [MonteCarlo](MonteCarlo/) | Propose particle displacements and accept or reject a trial. | [Guide](https://documentation.samson-connect.net/developers/latest/tutorials/monte-carlo/) |
+| [PyBindTutorial](PyBindTutorial/) | Expose extension classes and quantities to Python. | [Guide](https://documentation.samson-connect.net/developers/latest/tutorials/python-bindings-for-extensions/) |

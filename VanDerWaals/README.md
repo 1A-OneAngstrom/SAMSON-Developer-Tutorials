@@ -1,5 +1,7 @@
 # Van der Waals Visual Model
 
-This SAMSON Extension demonstrates how to create a simple van der Waals [visual model](https://documentation.samson-connect.net/developers/latest/modeling-and-simulation/#visual-models) in SAMSON.
+Render atoms as spheres in a custom visual model. Start with [SEVanDerWaalsVisualModel](source/SEVanDerWaalsVisualModel.cpp).
 
-Please, refer to the [Creating visualizations: Van der Waals visual model](https://documentation.samson-connect.net/developers/latest/tutorials/vdw-visual-model/) tutorial.
+Apply the visual model to atoms and change the radius factor in the Inspector to see the rendered spheres change.
+
+[Step-by-step tutorial](https://documentation.samson-connect.net/developers/latest/tutorials/vdw-visual-model/)

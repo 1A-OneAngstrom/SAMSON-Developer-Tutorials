@@ -1,5 +1,7 @@
 # State updater: Steepest descent
 
-This SAMSON Extension demonstrates how to create a [state updater](https://documentation.samson-connect.net/developers/latest/modeling-and-simulation/#state-updaters) on an example of the steepest descent minimization algorithm.
+Update particle positions using interaction-model forces. Start with [SESteepestDescentStateUpdater](source/SESteepestDescentStateUpdater.cpp).
 
-Please, refer to the [Programming new state updaters: Steepest descent](https://documentation.samson-connect.net/developers/latest/tutorials/steepest-descent/) tutorial.
+Read `updateState()` alongside the [Springs interaction model](../Springs/). One computes displacements and the other supplies forces.
+
+[Step-by-step tutorial](https://documentation.samson-connect.net/developers/latest/tutorials/steepest-descent/)

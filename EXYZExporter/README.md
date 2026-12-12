@@ -1,16 +1,16 @@
 # EXYZ Exporter
 
-Please, refer to the [Exporter tutorial](https://documentation.samson-connect.net/developers/latest/tutorials/exporting/).
+Write atoms from the caller’s node set to an XYZ file. Start with [SEEXYZExporter](source/SEEXYZExporter.cpp).
 
-This SAMSON Extension demonstrates how to implement an [exporter](https://documentation.samson-connect.net/developers/latest/exporters/) on an example of a simple XYZ-exporter for files of the following format:
+Choose **Save selection as** and select the EXYZ format. The first line of the output should equal the number of exported atoms.
 
-1. The 1st line: the number of atoms in the file.
-2. The 2nd line: arbitraty header line.
-3. Next lines contain information on atoms in the format (coordinates are in angstroms):
-element_symbol x-coordinate y-coordinate z-coordinate
+[Step-by-step tutorial](https://documentation.samson-connect.net/developers/latest/tutorials/exporting/)
 
-Example of a file in this format:
-```
+## Example file
+
+Use the `.exyz` suffix to choose the tutorial extension. The first two lines give the atom count and a comment. Each remaining row gives an element symbol and three coordinates in angstroms.
+
+```text
 10
 SAMSON Export
 C -6.644 9.967 5.557
@@ -24,7 +24,3 @@ O -5.008 10.375 8.245
 H -8.382 9.481 7.521
 H -7.182 10.599 8.021
 ```
-
-To test this exporter, you can export any system from SAMSON (*File > Save*, *File > Save as...*, *File > Save selection as...*) into this format.
-
-**Note:** SAMSON already has an XYZ Exporter which is installed by default.

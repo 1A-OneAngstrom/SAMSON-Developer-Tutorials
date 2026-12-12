@@ -241,4 +241,7 @@ ADD_SUBDIRECTORY( SteepestDescent )
 ADD_SUBDIRECTORY( MonteCarlo )
 ADD_SUBDIRECTORY( PathGenerator )
 
-#ADD_SUBDIRECTORY( PyBindTutorial )
+option(BUILD_PYBIND_TUTORIAL "Build the optional Python bindings example" OFF)
+if(BUILD_PYBIND_TUTORIAL)
+  add_subdirectory(PyBindTutorial)
+endif()
