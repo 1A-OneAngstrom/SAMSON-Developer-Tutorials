@@ -99,3 +99,7 @@ void SECenterOfMassAppGUI::updateCenterOfMass(const SBPosition3& centerOfMass) {
 	);
 
 }
+
+void SECenterOfMassAppGUI::clearCenterOfMass() {
+    ui.label->setText("No center of mass available");
+}

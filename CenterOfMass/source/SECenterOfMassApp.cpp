@@ -1,23 +1,18 @@
 #include "SECenterOfMassApp.hpp"
 #include "SECenterOfMassAppGUI.hpp"
+#include <cmath>
 
 SECenterOfMassApp::SECenterOfMassApp() {
 
 	setGUI(new SECenterOfMassAppGUI(this));
 	getGUI()->loadDefaultSettings();
 
-	positionArray = nullptr;
 
 }
 
 SECenterOfMassApp::~SECenterOfMassApp() {
 
-	// clear the position Array
-	if (positionArray) delete[] positionArray;
-
-	// disconnect from atoms
-	SB_FOR(SBAtom * atom, atomIndexer)
-		atom->disconnectStructuralSignalFromSlot(this, SB_SLOT(&SECenterOfMassApp::onStructuralEvent));
+	clearTracking();
 
 	getGUI()->saveDefaultSettings();
 	delete getGUI();
@@ -26,99 +21,60 @@ SECenterOfMassApp::~SECenterOfMassApp() {
 
 SECenterOfMassAppGUI* SECenterOfMassApp::getGUI() const { return static_cast<SECenterOfMassAppGUI*>(SBDApp::getGUI()); }
 
+void SECenterOfMassApp::clearTracking() {
+    for (const auto& entry : tracked) {
+        const auto& atom = entry.second.atom;
+        if (atom.isValid())
+            atom->disconnectStructuralSignalFromSlot(this, SB_SLOT(&SECenterOfMassApp::onStructuralEvent));
+    }
+    tracked.clear();
+    totalMass = 0.0;
+    centerOfMass.setZero();
+}
+
 void SECenterOfMassApp::computeCenterOfMass() {
+    clearTracking();
+    getGUI()->clearCenterOfMass();
+    SBPointer<SBDocument> document = SAMSON::getActiveDocument();
+    if (!document.isValid()) return;
 
-	// clear the position Array
+    SBNodeIndexer atoms;
+    const auto* selection = document->getSelectedNodes();
+    if (selection->size() == 0) {
+        document->getNodes(atoms, SBNode::Atom);
+    } else {
+        SB_FOR(SBNode* node, *selection)
+            node->getNodes(atoms, SBNode::Atom);
+    }
 
-	if (positionArray) delete[] positionArray;
+    SB_FOR(SBNode* node, atoms) {
+        SBAtom* atom = static_cast<SBAtom*>(node);
+        const double mass = atom->getAtomicWeight().getValue();
+        if (!std::isfinite(mass) || mass <= 0.0) {
+            clearTracking();
+            return;
+        }
+        tracked.emplace(atom, TrackedAtom{atom, atom->getPosition(), mass});
+        totalMass += mass;
+    }
+    if (tracked.empty()) return;
 
-	// disconnect from atoms
-
-	SB_FOR(SBAtom * atom, atomIndexer)
-		atom->disconnectStructuralSignalFromSlot(this, SB_SLOT(&SECenterOfMassApp::onStructuralEvent));
-
-	// get selected nodes and find atoms
-
-	SBPointerIndexer<SBNode> const* selectedNodes = SAMSON::getActiveDocument()->getSelectedNodes();
-
-	SBNodeIndexer temporaryIndexer;
-	if (selectedNodes->size() > 0) {
-
-		// if there are nodes that are selected then get atoms from the selected nodes
-
-		SB_FOR(SBNode * node, *selectedNodes) {
-
-			node->getNodes(temporaryIndexer, SBNode::Atom);
-
-		}
-
-	}
-	else {
-
-		// if nothing is selected then select all atoms in the active document
-
-		SAMSON::getActiveDocument()->getNodes(temporaryIndexer, SBNode::Atom);
-
-	}
-
-	// store pointers to atoms
-
-	atomIndexer.clear();
-	SB_FOR(SBNode * node, temporaryIndexer) atomIndexer.addReferenceTarget(node);
-	temporaryIndexer.clear();
-
-	// connect to atoms
-
-	positionArray = new SBPosition3[atomIndexer.size()];
-	SB_FOR(SBAtom * atom, atomIndexer)
-		positionArray[atomIndexer.getIndex(atom)] = atom->getPosition();
-
-	SB_FOR(SBAtom * atom, atomIndexer)
-		atom->connectStructuralSignalToSlot(this, SB_SLOT(&SECenterOfMassApp::onStructuralEvent));
-
-	// compute the center of mass
-
-	if (!atomIndexer.size()) return;
-
-	centerOfMass.setZero();
-
-	SB_FOR(SBAtom * atom, atomIndexer)
-		centerOfMass += atom->getPosition();
-
-	centerOfMass /= static_cast<double>(atomIndexer.size());
-
-	// display the center of mass
-
-	getGUI()->updateCenterOfMass(centerOfMass);
-
+    for (const auto& entry : tracked) {
+        const TrackedAtom& sample = entry.second;
+        centerOfMass += sample.position * (sample.mass / totalMass);
+        sample.atom->connectStructuralSignalToSlot(this, SB_SLOT(&SECenterOfMassApp::onStructuralEvent));
+    }
+    getGUI()->updateCenterOfMass(centerOfMass);
 }
 
 void SECenterOfMassApp::onStructuralEvent(SBStructuralEvent* event) {
+    if (event->getType() != SBStructuralEvent::AtomPositionChanged) return;
+    auto it = tracked.find(static_cast<SBAtom*>(event->getSender()));
+    if (it == tracked.end() || !it->second.atom.isValid()) return;
 
-	if (event->getType() == SBStructuralEvent::AtomPositionChanged) {
-
-		SBAtom* atom = static_cast<SBAtom*>(event->getSender());
-
-		// get the index of the atom in the atom indexer
-
-		const unsigned int atomIndex = atomIndexer.getIndex(atom);
-
-		// subtract the old position
-
-		centerOfMass -= (positionArray[atomIndex] / atomIndexer.size());
-
-		// add the new position
-
-		centerOfMass += (atom->getPosition() / atomIndexer.size());
-
-		// store the new position
-
-		positionArray[atomIndex] = atom->getPosition();
-
-		// display the center of mass
-
-		getGUI()->updateCenterOfMass(centerOfMass);
-
-	}
-
+    TrackedAtom& sample = it->second;
+    const SBPosition3 position = sample.atom->getPosition();
+    centerOfMass += (position - sample.position) * (sample.mass / totalMass);
+    sample.position = position;
+    getGUI()->updateCenterOfMass(centerOfMass);
 }

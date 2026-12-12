@@ -53,6 +53,8 @@ public:
 
 	void														updateCenterOfMass(const SBPosition3& centerOfMass);
 
+	void clearCenterOfMass();
+
 public slots:
 
 	// SAMSON Extension generator pro tip: add slots here to interact with your app

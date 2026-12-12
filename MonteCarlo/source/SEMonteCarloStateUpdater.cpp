@@ -1,4 +1,7 @@
 #include "SEMonteCarloStateUpdater.hpp"
+#include <algorithm>
+#include <numeric>
+#include <cmath>
 
 SEMonteCarloStateUpdater::SEMonteCarloStateUpdater(SBMDynamicalModelParticleSystem* d, SBMInteractionModelParticleSystem* i) : SBSStateUpdaterParticleSystem(d, i) {
 
@@ -27,8 +30,8 @@ void SEMonteCarloStateUpdater::updateState() {
 	SBPointerIndexer<SBAtom> const* particleIndexer = (*dynamicalModel)->getAtomIndexer();
 	const unsigned int nParticles = particleIndexer->size(); // number of particles in the particle system
 
-	// check the maximum number of particles
-	numberOfMovingParticles = (numberOfMovingParticles > nParticles) ? nParticles : numberOfMovingParticles;
+	if (nParticles == 0) return;
+	const unsigned int moveCount = std::min(numberOfMovingParticles, nParticles);
 
 	// compute the current energy
 
@@ -37,21 +40,19 @@ void SEMonteCarloStateUpdater::updateState() {
 	// notify the interaction model that we have used the list of updated forces since we do not need it
 	(*interactionModel)->flushForceBuffer();
 
-	// randomly generate the list of moving particles
-
-	std::vector<unsigned int> movingParticleIndexer;
-	while (movingParticleIndexer.size() != numberOfMovingParticles) {
-
-		// generate an index of a particle and add it in the indexer of moving particles
-		unsigned int idx = static_cast<unsigned int>(randomNumberGenerator.randUnsignedLong() % nParticles);
-		movingParticleIndexer.push_back(idx);
-
+	// Sample distinct indices so a rejected trial restores each original position once.
+	std::vector<unsigned int> movingParticleIndexer(nParticles);
+	std::iota(movingParticleIndexer.begin(), movingParticleIndexer.end(), 0u);
+	for (unsigned int i = 0; i < moveCount; ++i) {
+	    const unsigned int offset = static_cast<unsigned int>(
+	        randomNumberGenerator.randDouble2() * (nParticles - i));
+	    std::swap(movingParticleIndexer[i], movingParticleIndexer[i + offset]);
 	}
 
 	// move particles incrementally
 
 	std::vector<SBPosition3> currentPositionVector;
-	for (unsigned int i = 0; i < numberOfMovingParticles; i++) {
+	for (unsigned int i = 0; i < moveCount; i++) {
 
 		unsigned int currentMovingParticleIndex = movingParticleIndexer[i];
 		// store the current position
@@ -79,21 +80,20 @@ void SEMonteCarloStateUpdater::updateState() {
 
 	if (newEnergy > currentEnergy) {
 
-		double p = randomNumberGenerator.randDouble1();
-		double b = exp(((currentEnergy - newEnergy) /
-			((*SBConstant::boltzmannConstant) * temperature)).getValue());
-
-		// check the probability
-		if (p > b) {
+		const double acceptance = temperature > SBQuantity::kelvin(0)
+			? std::exp(((currentEnergy - newEnergy) / ((*SBConstant::boltzmannConstant) * temperature)).getValue())
+			: 0.0;
+		if (randomNumberGenerator.randDouble2() >= acceptance) {
 
 			// reject the move
-			for (unsigned int i = 0; i < numberOfMovingParticles; i++) {
+			for (unsigned int i = 0; i < moveCount; i++) {
 
 				unsigned int currentMovingParticleIndex = movingParticleIndexer[i];
 				(*dynamicalModel)->setPosition(currentMovingParticleIndex, currentPositionVector[i]);
 
 			}
 
+			(*interactionModel)->updateInteractions();
 			numberOfRejects++;
 
 		}
@@ -117,7 +117,7 @@ void SEMonteCarloStateUpdater::updateState() {
 			// decrease the maximum displacement
 			maximumDisplacement *= 0.95;
 			// but not less than 0.01 Å
-			maximumDisplacement = (maximumDisplacement > SBQuantity::angstrom(0.01)) ? SBQuantity::angstrom(0.01) : maximumDisplacement;
+			maximumDisplacement = (maximumDisplacement < SBQuantity::angstrom(0.01)) ? SBQuantity::angstrom(0.01) : maximumDisplacement;
 
 		}
 		else {

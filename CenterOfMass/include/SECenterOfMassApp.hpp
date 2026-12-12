@@ -4,6 +4,7 @@
 #include "SECenterOfMassAppGUI.hpp"
 #include "SBAtom.hpp"
 #include "SAMSON.hpp"
+#include <map>
 
 
 /// This class implements the functionality of the app
@@ -35,10 +36,19 @@ public:
 
 	void															onStructuralEvent(SBStructuralEvent* event);
 
-	SBPointerIndexer<SBAtom>										atomIndexer;
+private:
 
-	SBPosition3														centerOfMass;
-	SBPosition3*													positionArray{ nullptr };
+    struct TrackedAtom {
+        SBPointer<SBAtom> atom;
+        SBPosition3 position;
+        double mass;
+    };
+
+    std::map<SBAtom*, TrackedAtom> tracked;
+    SBPosition3 centerOfMass;
+    double totalMass{ 0.0 };
+
+    void clearTracking();
 
 };
 
