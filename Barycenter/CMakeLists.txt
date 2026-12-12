@@ -12,23 +12,9 @@ file(GLOB_RECURSE ${OUTPUT_UUID}_resources CONFIGURE_DEPENDS resource/*.qrc)
 file(GLOB_RECURSE ${OUTPUT_UUID}_form CONFIGURE_DEPENDS form/*.ui)
 file(GLOB_RECURSE ${OUTPUT_UUID}_ts CONFIGURE_DEPENDS resource/translations/*.ts)
 
-# ship the external executable
-if (WIN32)
-    file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/external/win/barycenter.exe
-        DESTINATION ${CMAKE_SAMSON_DEVELOPER_DATA_PATH}/Elements/${OUTPUT_UUID}/Resource/barycenter)
-endif (WIN32)
-
-if (UNIX AND NOT APPLE)
-    file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/external/lin/barycenter
-        DESTINATION ${CMAKE_SAMSON_DEVELOPER_DATA_PATH}/Elements/${OUTPUT_UUID}/Resource/barycenter
-        FILE_PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ)
-endif (UNIX AND NOT APPLE)
-
-if (APPLE)
-    file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/external/mac/barycenter
-        DESTINATION ${CMAKE_SAMSON_DEVELOPER_DATA_PATH}/Elements/${OUTPUT_UUID}/Resource/barycenter
-        FILE_PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ)
-endif (APPLE)
+add_executable(barycenter external/barycenter.cpp)
+install(TARGETS barycenter RUNTIME DESTINATION
+    "${CMAKE_SAMSON_DEVELOPER_DATA_PATH}/Elements/${OUTPUT_UUID}/Resource/barycenter")
 
 add_library(${OUTPUT_NAME} SHARED)
 

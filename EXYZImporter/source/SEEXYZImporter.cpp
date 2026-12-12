@@ -1,7 +1,14 @@
 #include "SEEXYZImporter.hpp"
 #include "SEEXYZImporterGUI.hpp"
 #include "SAMSON.hpp"
-#include "SBIFileReader.hpp"
+#include "SBDDocumentOperationGuard.hpp"
+#include "SBNodeConstructionGuard.hpp"
+#include "SBUndoHoldingSuppressionGuard.hpp"
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <locale>
+#include <sstream>
 
 SEEXYZImporter::SEEXYZImporter() {
 
@@ -55,13 +62,13 @@ void SEEXYZImporter::parseParameters(const SBValueMap& parameters) {
 /// This function initializes variables for the parser
 void SEEXYZImporter::initializeParameters(const SBValueMap& parameters) {
 
-	const int nparams = 1;	// total number of parameters
-
 	// no parameters or only one parameter "default" => take from form
 	if (parameters.size() == 0 || (parameters.size() == 1 && parameters.contains("default"))) {
 
 		// get parameters of the parser from the window
-		static_cast<SEEXYZImporterGUI*>(propertyDialog)->getParameters(createCovalentBonds);
+		createCovalentBonds = true;
+		if (propertyDialog)
+			static_cast<SEEXYZImporterGUI*>(propertyDialog)->getParameters(createCovalentBonds);
 
 	}
 	// analyze parameters
@@ -75,96 +82,73 @@ void SEEXYZImporter::initializeParameters(const SBValueMap& parameters) {
 
 bool SEEXYZImporter::parseEXYZ(const std::string& fileName, SBDDocumentFolder* preferredFolder) {
 
-	// get file lines
+    SBPointer<SBDDocumentFolder> destination = preferredFolder ? preferredFolder : SAMSON::getActiveDocument();
+    if (!destination.isValid()) return false;
 
-	std::vector<std::string> fileLineVector;
-	SBIFileReader::getFileLines(fileName, fileLineVector);
+    std::ifstream input(std::filesystem::u8path(fileName));
+    std::string line, modelName, extra;
+    if (!std::getline(input, line) || !std::getline(input, modelName)) return false;
+    if (!modelName.empty() && modelName.back() == '\r') modelName.pop_back();
 
-	// read the number of atoms from the first line
+    std::istringstream header(line);
+    header.imbue(std::locale::classic());
+    int count;
+    if (!(header >> count) || count < 0 || (header >> extra)) return false;
 
-	unsigned int numberOfAtoms = 0;
-	std::stringstream numberOfAtomsParser(fileLineVector[0]);
-	numberOfAtomsParser >> numberOfAtoms;
+    SBPointer<SBStructuralModel> model;
+    SBNodeConstructionGuard construction;
+    {
+        SBUndoHoldingSuppressionGuard suppressHistory;
+        model = new SBStructuralModel();
+        construction.adoptNode(model());
+        model->setName(modelName);
+        for (int i = 0; i < count; ++i) {
+            if (!std::getline(input, line)) return false;
+            std::istringstream row(line);
+            row.imbue(std::locale::classic());
+            std::string symbol;
+            double x, y, z;
+            if (!(row >> symbol >> x >> y >> z) || (row >> extra)) return false;
+            if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) return false;
+            const SBElement::Type element = SAMSON::getElementTypeBySymbol(symbol);
+            if (element == SBElement::Unknown) return false;
 
-	// create a new structural model
+            SBPointer<SBAtom> atom = new SBAtom(element, SBQuantity::angstrom(x),
+                SBQuantity::angstrom(y), SBQuantity::angstrom(z));
+            construction.adoptNode(atom());
+            atom->setSerialNumber(i);
+            if (!model->getStructuralRoot()->addChild(atom())) return false;
+        }
+        // Only whitespace may follow the declared rows.
+        input >> std::ws;
+        if (!input.eof() || input.bad()) return false;
+        if (createCovalentBonds) model->createCovalentBonds();
+    }
 
-	std::string name = fileLineVector[1];
-	SBMStructuralModel* structuralModel = new SBMStructuralModel();
-	structuralModel->setName(name);
+    auto attach = [&]() {
+        if (destination->isCreated()) model->create();
+        if (destination->addChild(model())) {
+            if (!model->isCreated()) construction.release();
+            return true;
+        }
+        if (model->isCreated()) model->erase();
+        return false;
+    };
 
-	// read atoms
-
-	int currentSerialNumber = 0;
-
-	for (unsigned int i = 2; i < fileLineVector.size(); i++) {
-
-		// parse the current line
-
-		double x, y, z;
-		std::string atomType;
-
-		std::stringstream atomParser(fileLineVector[i]);
-
-		atomParser >> atomType >> x >> y >> z;
-
-		// add a new atom to the model
-
-		SBElement::Type element = SAMSON::getElementTypeBySymbol(atomType);
-		if (element != SBElement::Unknown) {
-
-			SBAtom* newAtom = new SBAtom(element,
-				SBQuantity::angstrom(x),
-				SBQuantity::angstrom(y),
-				SBQuantity::angstrom(z));
-			newAtom->setSerialNumber(currentSerialNumber++);
-			structuralModel->getStructuralRoot()->addChild(newAtom);
-
-		}
-
-	}
-
-	// create covalent bonds
-
-	if (createCovalentBonds)
-		structuralModel->createCovalentBonds();
-
-	// add data to the data graph
-
-	if (!addToDataGraph(structuralModel, preferredFolder)) {
-
-		std::string msg = "EXYZImporter: ";
-		msg += "Could not add to the data graph " + fileName;
-		std::cerr << msg << "\n";
-
-		SAMSON::setStatusMessage(QString::fromStdString(msg));
-
-		return false;
-
-	}
-
-	return true;
-
-}
-
-bool SEEXYZImporter::addToDataGraph(SBStructuralModel* structuralModel, SBDDocumentFolder* preferredFolder) {
-
-	SAMSON::beginHolding("Import EXYZ model");						// start the undoable operation
-
-	SAMSON::hold(structuralModel);									// the undoable operation
-
-	// Create the structural model before adding it into the data graph.
-	// This will also create all its children (e.g., atoms).
-	structuralModel->create();
-
-	bool ret = false;
-	if (preferredFolder)											// add to the preferred folder
-		ret = preferredFolder->addChild(structuralModel);
-	else															// if there is no preferred folder, add to the active document
-		ret = SAMSON::getActiveDocument()->addChild(structuralModel);
-
-	SAMSON::endHolding();											// end the undoable operation
-
-	return ret;
+    SBPointer<SBDocument> document = destination->getDocument();
+    if (!document.isValid()) {
+        SBUndoHoldingSuppressionGuard detachedFolder(nullptr);
+        return attach();
+    }
+    SBDDocumentOperationGuard operation(document(), "Import EXYZ model");
+    if (!operation.isActive()) return false;
+    if (operation.isRecordingHistory() && !SAMSON::hold(model())) return false;
+    if (!attach()) {
+        (void)operation.cancel();
+        return false;
+    }
+    if (!operation.isRecordingHistory()) document->setModified();
+    return operation.finish();
 
 }
 
@@ -174,32 +158,6 @@ bool SEEXYZImporter::importFromFile(const std::string& fileName, const SBValueMa
 	// Please refer to tutorials for examples.
 
 	initializeParameters(parameters);
-
-	// check if file exists and valid
-
-	const QString qfileName = QString::fromStdString(fileName);
-	QFileInfo checkFile(qfileName);
-
-	// check the file
-
-	if (!QFileInfo::exists(qfileName) || !checkFile.isFile() ||
-		!checkFile.isReadable() || checkFile.size() == 0) {
-
-		std::string msg = "EXYZImporter: Could not open EXYZ file " + fileName;
-
-		if (!QFileInfo::exists(qfileName)) msg += " - file does not exist";
-		else if (!checkFile.isFile())      msg += " - not a file";
-		else if (!checkFile.isReadable())  msg += " - not readable";
-		else if (checkFile.size() == 0)    msg += " - zero size";
-
-		std::cerr << msg << "\n";
-		SAMSON::setStatusMessage(QString::fromStdString(msg));
-
-		return false;
-
-	}
-
-	// parse the file and add to data graph
 
 	bool ret = parseEXYZ(fileName, preferredFolder);
 

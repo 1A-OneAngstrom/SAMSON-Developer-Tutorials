@@ -2,6 +2,7 @@
 #include "SEAtomShakerAppGUI.hpp"
 #include "SAMSON.hpp"
 #include "SBRandom.hpp"
+#include "SBDDocumentOperationGuard.hpp"
 
 SEAtomShakerApp::SEAtomShakerApp() {
 
@@ -21,32 +22,26 @@ SEAtomShakerAppGUI* SEAtomShakerApp::getGUI() const { return static_cast<SEAtomS
 
 void SEAtomShakerApp::shakeAtoms(const SBQuantity::length& distance) {
 
-	SBNodeIndexer nodeIndexer;
-	// collect all selected atoms in the active document
-	SAMSON::getActiveDocument()->getNodes(nodeIndexer, SBNode::IsType(SBNode::Atom) && SBNode::IsSelected());
+    SBPointer<SBDocument> document = SAMSON::getActiveDocument();
+    if (!document.isValid()) return;
 
-	SAMSON::setStatusMessage(QString("We found " + QString::number(nodeIndexer.size()) + (nodeIndexer.size() == 1 ? QString(" atom.") : QString(" atom(s)."))), 0);
+    SBNodeIndexer atoms;
+    document->getNodes(atoms, SBNode::IsType(SBNode::Atom) && SBNode::IsSelected());
+    if (atoms.size() == 0) {
+        SAMSON::setStatusMessage("Select one or more atoms to shake.");
+        return;
+    }
 
-	// create a random generator with custom seed
-	SBRandom randomGenerator(SAMSON::getTime());
+    SBDDocumentOperationGuard operation(document(), "Shake atoms");
+    if (!operation.isActive()) return;
 
-	// turn the holding mechanism on
-	SAMSON::beginHolding("Shake atoms");
-
-	SB_FOR(SBNode * node, nodeIndexer) {
-
-		SBAtom* currentAtom = static_cast<SBAtom*>(node);
-		SBPosition3 position = currentAtom->getPosition();
-
-		position.v[0] += distance * (randomGenerator.randDouble1() - 0.5);
-		position.v[1] += distance * (randomGenerator.randDouble1() - 0.5);
-		position.v[2] += distance * (randomGenerator.randDouble1() - 0.5);
-
-		currentAtom->setPosition(position);
-
-	}
-
-	// turn the holding mechanism off
-	SAMSON::endHolding();
+    static SBRandom randomGenerator(SAMSON::getTime());
+    SB_FOR(SBNode* node, atoms) {
+        SBAtom* atom = static_cast<SBAtom*>(node);
+        SBPosition3 position = atom->getPosition();
+        for (unsigned int axis = 0; axis < 3; ++axis)
+            position.v[axis] += distance * (randomGenerator.randDouble1() - 0.5);
+        atom->setPosition(position);
+    }
 
 }

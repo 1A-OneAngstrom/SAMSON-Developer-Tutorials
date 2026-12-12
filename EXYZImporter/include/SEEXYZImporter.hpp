@@ -45,10 +45,6 @@ private:
 
 	bool														parseEXYZ(const std::string& fileName, SBDDocumentFolder* preferredFolder = nullptr);	///< Parse the format
 
-	// Add to SAMSON's data graph
-
-	bool														addToDataGraph(SBStructuralModel* structuralModel, SBDDocumentFolder* preferredFolder = nullptr);
-
 private:
 
 	bool														createCovalentBonds{ true };
